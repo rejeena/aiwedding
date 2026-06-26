@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>게임 허브</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 52px;
+  }
+
+  .grid {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .game-card {
+    width: 240px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 36px 28px 32px;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    backdrop-filter: blur(12px);
+    transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .game-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.11);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+  }
+
+  .game-icon {
+    font-size: 56px;
+    margin-bottom: 18px;
+    display: block;
+  }
+
+  .game-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .game-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  .badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-game { background: rgba(100,180,255,0.2); color: #64b4ff; }
+  .badge-fun  { background: rgba(255,150,180,0.2); color: #ff96b4; }
+</style>
+</head>
+<body>
+
+<h1>🎮 게임 허브</h1>
+<p class="subtitle">즐길 게임을 선택하세요</p>
+
+<div class="grid">
+  <a class="game-card" href="minesweeper.html">
+    <span class="game-icon">💣</span>
+    <div class="game-title">지뢰찾기</div>
+    <div class="game-desc">숨겨진 지뢰를 피해 모든 칸을 열어보세요. 초급부터 고급까지 3단계 난이도.</div>
+    <span class="badge badge-game">CLASSIC GAME</span>
+  </a>
+
+  <a class="game-card" href="wedding-snap.html">
+    <span class="game-icon">💍</span>
+    <div class="game-title">웨딩 스냅 뽑기</div>
+    <div class="game-desc">카드를 뽑아 장소·무드·의상 키워드를 랜덤으로 조합해 오늘의 스냅 콘셉트를 결정!</div>
+    <span class="badge badge-fun">WEDDING</span>
+  </a>
+</div>
+
+</body>
+</html>

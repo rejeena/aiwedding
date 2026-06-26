@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>웨딩 스냅 키워드 뽑기</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fdf6f0 0%, #fce4ec 50%, #f8bbd0 100%);
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .home-link {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    text-decoration: none;
+    color: #b06080;
+    font-size: 14px;
+    background: rgba(255,255,255,0.7);
+    padding: 6px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s;
+  }
+  .home-link:hover { background: rgba(255,255,255,0.95); }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #6d2b4a;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #b06080;
+    margin-bottom: 40px;
+  }
+
+  .cards-area {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .card-wrap {
+    perspective: 1000px;
+    width: 180px;
+    height: 260px;
+  }
+
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: default;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 32px rgba(180, 80, 120, 0.18);
+  }
+
+  .card-back {
+    background: linear-gradient(145deg, #e91e8c, #c2185b);
+    color: #fff;
+    font-size: 48px;
+  }
+  .card-back::after {
+    content: '💌';
+    font-size: 52px;
+  }
+
+  .card-front {
+    background: #fff;
+    transform: rotateY(180deg);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .card-icon {
+    font-size: 44px;
+    margin-bottom: 12px;
+  }
+
+  .card-category {
+    font-size: 12px;
+    font-weight: 600;
+    color: #c06080;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .card-keyword {
+    font-size: 20px;
+    font-weight: 700;
+    color: #3d1a2b;
+    line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 10px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:active { transform: scale(0.96); }
+
+  .btn-draw {
+    background: linear-gradient(135deg, #e91e8c, #c2185b);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(194, 24, 91, 0.35);
+  }
+  .btn-draw:hover { box-shadow: 0 6px 28px rgba(194, 24, 91, 0.5); }
+
+  .btn-reset {
+    background: rgba(255,255,255,0.8);
+    color: #b06080;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border: 1.5px solid #f0c0d0;
+  }
+  .btn-reset:hover { background: #fff; }
+
+  .btn-copy {
+    background: rgba(255,255,255,0.8);
+    color: #6d4c8a;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    border: 1.5px solid #d0b0e8;
+    display: none;
+  }
+  .btn-copy.visible { display: inline-block; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(60,20,40,0.85);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<a class="home-link" href="index.html">← 홈</a>
+
+<h1>💍 웨딩 스냅 뽑기</h1>
+<p class="subtitle">카드를 뽑아 오늘의 웨딩 스냅 콘셉트를 결정하세요!</p>
+
+<div class="cards-area" id="cards-area"></div>
+
+<div class="controls">
+  <button class="btn btn-draw" id="btn-draw" onclick="draw()">✨ 뽑기</button>
+  <button class="btn btn-reset" id="btn-reset" onclick="reset()" style="display:none">🔄 다시 뽑기</button>
+  <button class="btn btn-copy" id="btn-copy" onclick="copyResult()">📋 결과 복사</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEYWORDS = {
+  장소: {
+    icon: '📍',
+    items: [
+      { k: '제주 해변', d: '파도 소리와 함께하는 낭만적인 바닷가' },
+      { k: '서울 도심', d: '빌딩숲 사이 현대적인 감성' },
+      { k: '한옥마을', d: '전통과 아름다움이 공존하는 고즈넉한 공간' },
+      { k: '유럽풍 카페', d: '이국적인 감성의 아늑한 인테리어' },
+      { k: '숲속 정원', d: '초록 나무 사이로 스며드는 자연광' },
+      { k: '야경 루프탑', d: '반짝이는 도시 야경을 배경으로' },
+      { k: '공항 터미널', d: '설레는 출발의 순간' },
+      { k: '기차역', d: '복고풍 감성의 클래식한 공간' },
+      { k: '꽃밭', d: '화사한 꽃들 사이에서' },
+      { k: '고요한 도서관', d: '책향기 가득한 지성적인 분위기' },
+      { k: '아트 갤러리', d: '예술 작품과 어우러지는 감각적 공간' },
+      { k: '해질녘 들판', d: '황금빛 노을이 물드는 광활한 자연' },
+      { k: '눈 덮인 공원', d: '순백의 설경 속 동화 같은 장면' },
+      { k: '아쿼리엄', d: '신비로운 수중 세계를 배경으로' },
+      { k: '놀이공원', d: '설레고 행복한 에너지가 넘치는 곳' },
+      { k: '오래된 골목길', d: '시간이 멈춘 듯한 감성적인 골목' },
+    ]
+  },
+  무드: {
+    icon: '🎨',
+    items: [
+      { k: '로맨틱', d: '달콤하고 따뜻한 사랑의 분위기' },
+      { k: '빈티지', d: '시간을 거슬러 올라간 레트로 감성' },
+      { k: '내추럴', d: '꾸밈없이 자연스러운 일상의 아름다움' },
+      { k: '모던 시크', d: '세련되고 도시적인 현대적 감각' },
+      { k: '몽환적', d: '꿈속에서나 볼 것 같은 신비로운 느낌' },
+      { k: '유머러스', d: '웃음이 넘치는 유쾌하고 발랄한 분위기' },
+      { k: '클래식 엘레강스', d: '고전적이고 품격 있는 우아함' },
+      { k: '보헤미안', d: '자유분방하고 예술적인 집시 감성' },
+      { k: '미니멀', d: '간결하고 깔끔한 여백의 미' },
+      { k: '드라마틱', d: '강렬하고 극적인 영화적 연출' },
+      { k: '따뜻한 일상', d: '소소하고 행복한 평범한 순간들' },
+      { k: '고요하고 감성적', d: '잔잔하게 감동을 주는 조용한 아름다움' },
+      { k: '축제 분위기', d: '화려하고 생동감 넘치는 즐거운 에너지' },
+      { k: '동화 같은', d: '마법 같은 판타지 세계관' },
+      { k: '시네마틱', d: '영화의 한 장면 같은 스토리텔링' },
+      { k: '청량 여름', d: '맑고 시원한 여름날의 생기' },
+    ]
+  },
+  의상: {
+    icon: '👗',
+    items: [
+      { k: '웨딩드레스 + 수트', d: '전통적인 결혼식 정장 스타일' },
+      { k: '한복 커플룩', d: '아름다운 전통 한복의 자태' },
+      { k: '캐주얼 데님 룩', d: '편안하고 자연스러운 일상복' },
+      { k: '빈티지 플로럴 드레스', d: '꽃무늬 패턴의 레트로 원피스' },
+      { k: '화이트 린넨 세트', d: '시원하고 청결한 내추럴 화이트' },
+      { k: '컬러풀 드레스', d: '생동감 있는 컬러의 화사한 드레스' },
+      { k: '실크 슬립 드레스', d: '부드럽고 관능적인 실크 소재' },
+      { k: '트위드 재킷 세트', d: '클래식하고 세련된 프렌치 감성' },
+      { k: '레이스 드레스', d: '섬세한 레이스 디테일의 여성미' },
+      { k: '스트라이프 커플룩', d: '매칭되는 스트라이프 패턴' },
+      { k: '플리츠 스커트 + 블라우스', d: '여성스럽고 우아한 클래식 조합' },
+      { k: '블레이저 수트 세트', d: '스타일리시한 젠더리스 수트룩' },
+      { k: '니트 커플룩', d: '포근하고 따뜻한 커플 니트웨어' },
+      { k: '오버올 + 셔츠', d: '유쾌하고 개성 넘치는 아메리칸 캐주얼' },
+      { k: '점프수트', d: '모던하고 세련된 원피스형 올인원' },
+      { k: '쉬폰 맥시 드레스', d: '바람에 흩날리는 로맨틱 롱드레스' },
+    ]
+  }
+};
+
+const CATEGORIES = ['장소', '무드', '의상'];
+let drawn = false;
+let results = {};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildCards() {
+  const area = document.getElementById('cards-area');
+  area.innerHTML = '';
+  CATEGORIES.forEach((cat) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'card-wrap';
+    wrap.innerHTML = `
+      <div class="card" id="card-${cat}">
+        <div class="card-face card-back"></div>
+        <div class="card-face card-front">
+          <div class="card-icon">${KEYWORDS[cat].icon}</div>
+          <div class="card-category">${cat}</div>
+          <div class="card-keyword" id="kw-${cat}"></div>
+          <div class="card-desc" id="desc-${cat}"></div>
+        </div>
+      </div>`;
+    area.appendChild(wrap);
+  });
+}
+
+function draw() {
+  if (drawn) return;
+  drawn = true;
+  document.getElementById('btn-draw').disabled = true;
+
+  CATEGORIES.forEach((cat) => {
+    const picked = shuffle(KEYWORDS[cat].items)[0];
+    results[cat] = picked.k;
+    document.getElementById(`kw-${cat}`).textContent = picked.k;
+    document.getElementById(`desc-${cat}`).textContent = picked.d;
+  });
+
+  CATEGORIES.forEach((cat, i) => {
+    setTimeout(() => {
+      document.getElementById(`card-${cat}`).classList.add('flipped');
+    }, i * 350);
+  });
+
+  const totalDelay = CATEGORIES.length * 350 + 600;
+  setTimeout(() => {
+    document.getElementById('btn-reset').style.display = 'inline-block';
+    document.getElementById('btn-copy').classList.add('visible');
+  }, totalDelay);
+}
+
+function reset() {
+  drawn = false;
+  results = {};
+  document.getElementById('btn-draw').disabled = false;
+  document.getElementById('btn-reset').style.display = 'none';
+  document.getElementById('btn-copy').classList.remove('visible');
+  buildCards();
+}
+
+function copyResult() {
+  const text = `💍 웨딩 스냅 콘셉트\n📍 장소: ${results['장소']}\n🎨 무드: ${results['무드']}\n👗 의상: ${results['의상']}`;
+  navigator.clipboard.writeText(text).then(() => showToast('클립보드에 복사되었어요!'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+buildCards();
+</script>
+</body>
+</html>
